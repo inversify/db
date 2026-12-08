@@ -6,8 +6,8 @@
   "description": "InversifyJs Prisma package",
   "devDependencies": {
     "@faker-js/faker": "10.6.0",
-    "@inversifyjs/foundation-oxfmt-config": "0.2.0",
-    "@inversifyjs/foundation-oxlint-config": "0.2.0",
+    "@inversifyjs/foundation-oxfmt-config": "0.2.1",
+    "@inversifyjs/foundation-oxlint-config": "0.2.1",
     "@prisma/adapter-better-sqlite3": "7.10.1",
     "@prisma/client": "7.10.1",
     "@prisma/client-runtime-utils": "7.10.1",
@@ -41,7 +41,7 @@
   },
   "name": "@inversifyjs/prisma",
   "peerDependencies": {
-    "inversify": "^8.3.0"
+    "inversify": "^8.3.1"
   },
   "publishConfig": {
     "access": "public"
