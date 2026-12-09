@@ -19,7 +19,7 @@
     "knip": "6.52.0",
     "lint-staged": "17.6.3",
     "oxfmt": "0.81.0",
-    "turbo": "2.11.13"
+    "turbo": "2.11.14"
   },
   "homepage": "https://inversify.io/db/",
   "license": "MIT",
