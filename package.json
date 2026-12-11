@@ -18,12 +18,12 @@
     "husky": "9.1.7",
     "knip": "6.53.0",
     "lint-staged": "17.7.0",
-    "oxfmt": "0.81.0",
+    "oxfmt": "0.82.0",
     "turbo": "2.11.14"
   },
   "homepage": "https://inversify.io/db/",
   "license": "MIT",
-  "packageManager": "pnpm@12.27.0",
+  "packageManager": "pnpm@12.28.0",
   "private": true,
   "type": "module",
   "repository": {
