@@ -23,7 +23,7 @@
   },
   "homepage": "https://inversify.io/db/",
   "license": "MIT",
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.30.0",
   "private": true,
   "type": "module",
   "repository": {
