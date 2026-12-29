@@ -1,10 +1,8 @@
-generator client {
-  provider = "prisma-client-js"
-  output   = "./generated"
-}
+// use prisma-8
 
-datasource db {
-  provider = "sqlite"
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
 }
 
 model Post {

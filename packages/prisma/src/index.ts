@@ -4,3 +4,4 @@ export type { PrismaContainerModuleOptions } from './modules/PrismaContainerModu
 export { InversifyPrismaError } from './models/InversifyPrismaError.js';
 export { InversifyPrismaErrorKind } from './models/InversifyPrismaErrorKind.js';
 export { PrismaTransactionWrapper } from './models/PrismaTransactionWrapper.js';
+export type { PrismaTransactionClient } from './models/PrismaTransactionClient.js';

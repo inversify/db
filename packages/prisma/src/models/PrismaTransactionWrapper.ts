@@ -1,6 +1,7 @@
 import { InversifyPrismaError } from './InversifyPrismaError.js';
 import { InversifyPrismaErrorKind } from './InversifyPrismaErrorKind.js';
 import type { PrismaClient } from './PrismaClient.js';
+import type { PrismaTransactionClient } from './PrismaTransactionClient.js';
 import type { TransactionWrapper } from './TransactionWrapper.js';
 
 type Properties<TTransactionClient> = [
@@ -15,12 +16,12 @@ const isPrismaTransactionWrapperSymbol: unique symbol = Symbol.for(
 );
 
 type TransactionOptions<TClient extends PrismaClient> = Parameters<
-  TClient['$transaction']
+  TClient['transaction']
 >[1];
 
 export class PrismaTransactionWrapper<
   TClient extends PrismaClient,
-  TTransactionClient,
+  TTransactionClient = PrismaTransactionClient<TClient>,
 > implements TransactionWrapper<Promise<TTransactionClient>> {
   public readonly [isPrismaTransactionWrapperSymbol]: true;
   #isCommitted: boolean;
@@ -30,6 +31,9 @@ export class PrismaTransactionWrapper<
     this[isPrismaTransactionWrapperSymbol] = true;
     this.#isCommitted = false;
     this.#propertiesPromise = this.#getProperties(client, options);
+    // Errors are reported by the methods awaiting this promise. Without this
+    // handler, an error raised before any of them is called is unhandled.
+    this.#propertiesPromise.catch(() => undefined);
   }
 
   public static is<TTransactionClient>(
@@ -99,8 +103,9 @@ export class PrismaTransactionWrapper<
             (reason: unknown) => void,
           ],
         ) => void,
+        reject: (reason: unknown) => void,
       ) => {
-        const transactionPromise: Promise<void> = client.$transaction(
+        const transactionPromise: Promise<void> = client.transaction(
           async (transaction: TTransactionClient): Promise<void> => {
             const innerPromise: Promise<void> = new Promise(
               (
@@ -120,6 +125,10 @@ export class PrismaTransactionWrapper<
           },
           options,
         );
+
+        // The transaction might be rejected before its callback is called (the
+        // connection fails) or while the callback is pending (it times out).
+        transactionPromise.catch(reject);
       },
     );
   }

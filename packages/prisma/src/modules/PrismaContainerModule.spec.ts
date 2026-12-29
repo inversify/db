@@ -9,7 +9,6 @@ import {
   vitest,
 } from 'vitest';
 
-import type { SqlDriverAdapterFactory } from '@prisma/driver-adapter-utils';
 import type {
   BindToFluentSyntax,
   ContainerModuleLoadOptions,
@@ -23,21 +22,15 @@ interface OptionsFixture {
   url: string;
 }
 
-class PrismaClientFixture {
-  constructor(public readonly clientOptions: unknown) {}
-}
-
 describe(PrismaContainerModule, () => {
-  let adapterFixture: SqlDriverAdapterFactory;
-  let buildAdapterMock: Mock<
-    (options: OptionsFixture) => SqlDriverAdapterFactory
-  >;
+  let buildClientMock: Mock<(options: OptionsFixture) => object>;
+  let clientFixture: object;
   let bindToFluentSyntaxMock: Mocked<BindToFluentSyntax<unknown>>;
   let containerModuleLoadOptionsMock: Mocked<ContainerModuleLoadOptions>;
 
   beforeAll(() => {
-    adapterFixture = Symbol() as unknown as SqlDriverAdapterFactory;
-    buildAdapterMock = vitest.fn();
+    buildClientMock = vitest.fn();
+    clientFixture = { transaction: vitest.fn() };
     bindToFluentSyntaxMock = {
       toConstantValue: vitest.fn(),
       toResolvedValue: vitest.fn(),
@@ -78,12 +71,11 @@ describe(PrismaContainerModule, () => {
           optionsFixture = { url: 'file:./dev.db' };
 
           prismaContainerModule = new PrismaContainerModule({
-            adapter: { build: buildAdapterMock },
+            client: { build: buildClientMock },
             options: {
               clientServiceIdentifier: clientServiceIdentifierFixture,
               value: optionsFixture,
             },
-            PrismaClient: PrismaClientFixture,
           });
         });
 
@@ -91,7 +83,7 @@ describe(PrismaContainerModule, () => {
           let result: unknown;
 
           beforeAll(async () => {
-            buildAdapterMock.mockReturnValueOnce(adapterFixture);
+            buildClientMock.mockReturnValueOnce(clientFixture);
             containerModuleLoadOptionsMock.bind.mockReturnValueOnce(
               bindToFluentSyntaxMock,
             );
@@ -105,9 +97,9 @@ describe(PrismaContainerModule, () => {
             vitest.clearAllMocks();
           });
 
-          it('should call adapter.build()', () => {
-            expect(buildAdapterMock).toHaveBeenCalledTimes(1);
-            expect(buildAdapterMock).toHaveBeenCalledWith(optionsFixture);
+          it('should call client.build()', () => {
+            expect(buildClientMock).toHaveBeenCalledTimes(1);
+            expect(buildClientMock).toHaveBeenCalledWith(optionsFixture);
           });
 
           it('should call options.bind()', () => {
@@ -124,7 +116,7 @@ describe(PrismaContainerModule, () => {
               bindToFluentSyntaxMock.toConstantValue,
             ).toHaveBeenCalledTimes(1);
             expect(bindToFluentSyntaxMock.toConstantValue).toHaveBeenCalledWith(
-              new PrismaClientFixture({ adapter: adapterFixture }),
+              clientFixture,
             );
           });
 
@@ -165,13 +157,12 @@ describe(PrismaContainerModule, () => {
           paramsFixture = [Symbol.for('url')];
 
           prismaContainerModule = new PrismaContainerModule({
-            adapter: { build: buildAdapterMock },
+            client: { build: buildClientMock },
             options: {
               clientServiceIdentifier: clientServiceIdentifierFixture,
               factory: factoryMock,
               params: paramsFixture,
             },
-            PrismaClient: PrismaClientFixture,
           });
         });
 
@@ -226,7 +217,7 @@ describe(PrismaContainerModule, () => {
             urlFixture = 'file:./dev.db';
             optionsFixture = { url: urlFixture };
 
-            buildAdapterMock.mockReturnValueOnce(adapterFixture);
+            buildClientMock.mockReturnValueOnce(clientFixture);
             containerModuleLoadOptionsMock.bind.mockReturnValueOnce(
               bindToFluentSyntaxMock,
             );
@@ -251,15 +242,13 @@ describe(PrismaContainerModule, () => {
             expect(factoryMock).toHaveBeenCalledWith(urlFixture);
           });
 
-          it('should call adapter.build()', () => {
-            expect(buildAdapterMock).toHaveBeenCalledTimes(1);
-            expect(buildAdapterMock).toHaveBeenCalledWith(optionsFixture);
+          it('should call client.build()', () => {
+            expect(buildClientMock).toHaveBeenCalledTimes(1);
+            expect(buildClientMock).toHaveBeenCalledWith(optionsFixture);
           });
 
-          it('should return a PrismaClient', () => {
-            expect(result).toStrictEqual(
-              new PrismaClientFixture({ adapter: adapterFixture }),
-            );
+          it('should return a Prisma client', () => {
+            expect(result).toBe(clientFixture);
           });
         });
       },
