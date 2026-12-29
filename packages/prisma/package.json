@@ -20,7 +20,7 @@
     "oxlint-tsgolint": "7.1.2000",
     "prisma": "8.0.1",
     "rimraf": "6.1.6",
-    "temporal-polyfill": "1.0.8",
+    "temporal-polyfill": "1.0.9",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
   },
