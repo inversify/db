@@ -1,20 +1,15 @@
-import type { SqlDriverAdapterFactory } from '@prisma/driver-adapter-utils';
 import {
   ContainerModule,
   type ContainerModuleLoadOptions,
   type MapToResolvedValueInjectOptions,
-  type Newable,
   type ServiceIdentifier,
 } from 'inversify';
 
 import { prismaClientServiceIdentifier } from '../models/prismaClientServiceIdentifier.js';
 
-// oxlint-disable-next-line typescript/no-explicit-any
-type PrismaClientType = Newable<any, any[]>;
-
 interface BasePrismaContainerModuleClientOptions {
   /**
-   * Service identifier the PrismaClient is bound to.
+   * Service identifier the Prisma client is bound to.
    * Defaults to the identifier used by `injectPrismaClient`.
    */
   readonly clientServiceIdentifier?: ServiceIdentifier | undefined;
@@ -44,13 +39,16 @@ export interface PrismaContainerModuleOptions<
     ...args: any[]
   ) => TOptions | Promise<TOptions>,
 > {
-  readonly adapter: {
-    build: (options: TOptions) => SqlDriverAdapterFactory;
+  readonly client: {
+    /**
+     * Builds the Prisma client, such as the one returned by the default export
+     * of `@prisma/orm-postgres/runtime`.
+     */
+    build: (options: TOptions) => object;
   };
   readonly options:
     | PrismaContainerModuleValueClientOptions<TOptions>
     | PrismaContainerModuleFactoryClientOptions<TOptions, TFactory>;
-  readonly PrismaClient: PrismaClientType;
 }
 
 function bindPrismaClientAsResolvedValue<
@@ -60,20 +58,17 @@ function bindPrismaClientAsResolvedValue<
 >(
   options: ContainerModuleLoadOptions,
   serviceIdentifier: ServiceIdentifier,
-  buildAdapter: (options: TOptions) => SqlDriverAdapterFactory,
+  buildClient: (options: TOptions) => object,
   factory: TFactory,
   params: MapToResolvedValueInjectOptions<Parameters<TFactory>>,
-  prismaClientType: PrismaClientType,
 ): void {
   options
     .bind(serviceIdentifier)
-    .toResolvedValue(async (...args: Parameters<TFactory>) => {
-      const options: TOptions = await factory(...args);
-
-      return new prismaClientType({
-        adapter: buildAdapter(options),
-      });
-    }, params);
+    .toResolvedValue(
+      async (...args: Parameters<TFactory>) =>
+        buildClient(await factory(...args)),
+      params,
+    );
 }
 
 export class PrismaContainerModule<
@@ -97,21 +92,18 @@ export class PrismaContainerModule<
         clientOptions.clientServiceIdentifier ?? prismaClientServiceIdentifier;
 
       if ('value' in clientOptions) {
-        options.bind(serviceIdentifier).toConstantValue(
-          new prismaContainerModuleOptions.PrismaClient({
-            adapter: prismaContainerModuleOptions.adapter.build(
-              clientOptions.value,
-            ),
-          }),
-        );
+        options
+          .bind(serviceIdentifier)
+          .toConstantValue(
+            prismaContainerModuleOptions.client.build(clientOptions.value),
+          );
       } else {
         bindPrismaClientAsResolvedValue(
           options,
           serviceIdentifier,
-          prismaContainerModuleOptions.adapter.build,
+          prismaContainerModuleOptions.client.build,
           clientOptions.factory,
           clientOptions.params,
-          prismaContainerModuleOptions.PrismaClient,
         );
       }
     });

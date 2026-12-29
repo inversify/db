@@ -24,10 +24,5 @@ export default {
       project: [],
     },
     "packages/*": defaultWorkspaceProjectConfig,
-    "packages/prisma": {
-      ...defaultWorkspaceProjectConfig,
-      ignoreDependencies: ["@prisma/client", "@prisma/client-runtime-utils"],
-      ignoreFiles: ["src/sqlite/generated/**"],
-    },
   },
 } satisfies KnipConfig;

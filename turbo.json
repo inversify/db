@@ -12,7 +12,7 @@
       "outputs": ["dist/**", "lib/**"]
     },
     "@inversifyjs/prisma#test:db:generate": {
-      "inputs": ["src/sqlite/prisma.config.ts", "src/sqlite/schema.prisma"],
+      "inputs": ["src/sqlite/prisma.config.ts", "src/sqlite/contract.prisma"],
       "outputs": ["src/sqlite/generated/*", "src/sqlite/generated/**"]
     },
     "format": {

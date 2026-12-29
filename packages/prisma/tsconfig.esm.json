@@ -2,7 +2,9 @@
   "$schema": "http://json.schemastore.org/tsconfig",
   "extends": "@inversifyjs/foundation-typescript-config/tsconfig.base.esm.json",
   "compilerOptions": {
+    "module": "ESNext",
     "outDir": "./lib/esm",
+    "resolveJsonModule": true,
     "rootDir": "./src",
     "tsBuildInfoFile": "tsconfig.tsbuildinfo",
     "types": ["node"]
