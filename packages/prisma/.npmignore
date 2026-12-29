@@ -3,7 +3,7 @@
 /docs
 /reports
 
-{lib,src}/**/*.spec.{d.ts,d.ts.map,js,js.map}
+{lib,src}/**/*.{spec,spec-d}.{d.ts,d.ts.map,js,js.map}
 
 lib/esm/sqlite
 

@@ -1,6 +1,7 @@
 import { InversifyPrismaError } from './InversifyPrismaError.js';
 import { InversifyPrismaErrorKind } from './InversifyPrismaErrorKind.js';
 import type { PrismaClient } from './PrismaClient.js';
+import type { PrismaClientTransactionOptions } from './PrismaClientTransactionOptions.js';
 import type { PrismaTransactionClient } from './PrismaTransactionClient.js';
 import type { TransactionWrapper } from './TransactionWrapper.js';
 
@@ -15,10 +16,6 @@ const isPrismaTransactionWrapperSymbol: unique symbol = Symbol.for(
   '@academyjs/backend-db/PrismaTransactionWrapper',
 );
 
-type TransactionOptions<TClient extends PrismaClient> = Parameters<
-  TClient['transaction']
->[1];
-
 export class PrismaTransactionWrapper<
   TClient extends PrismaClient,
   TTransactionClient = PrismaTransactionClient<TClient>,
@@ -27,7 +24,10 @@ export class PrismaTransactionWrapper<
   #isCommitted: boolean;
   readonly #propertiesPromise: Promise<Properties<TTransactionClient>>;
 
-  constructor(client: TClient, options?: TransactionOptions<TClient>) {
+  constructor(
+    client: TClient,
+    options?: PrismaClientTransactionOptions<TClient>,
+  ) {
     this[isPrismaTransactionWrapperSymbol] = true;
     this.#isCommitted = false;
     this.#propertiesPromise = this.#getProperties(client, options);
@@ -89,7 +89,7 @@ export class PrismaTransactionWrapper<
 
   async #getProperties(
     client: TClient,
-    options: TransactionOptions<TClient> | undefined,
+    options: PrismaClientTransactionOptions<TClient> | undefined,
   ): Promise<
     [Promise<void>, TTransactionClient, () => void, (reason: unknown) => void]
   > {
