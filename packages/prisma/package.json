@@ -6,7 +6,7 @@
   "description": "InversifyJs Prisma package",
   "devDependencies": {
     "@faker-js/faker": "10.6.0",
-    "@inversifyjs/foundation-oxfmt-config": "0.2.1",
+    "@inversifyjs/foundation-oxfmt-config": "0.2.2",
     "@inversifyjs/foundation-oxlint-config": "0.2.1",
     "@prisma/orm-family-sql": "8.0.1",
     "@prisma/orm-framework": "8.0.1",
